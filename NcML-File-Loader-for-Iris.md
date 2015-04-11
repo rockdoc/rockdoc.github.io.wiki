@@ -5,7 +5,7 @@ input files (or URL sources). Iris already supports a number of NcML-like  featu
 
 In my <a href="https://github.com/rockdoc/iris">Github space</a> you can find an experimental NcML file loader for Iris which supports many of the additional capabilities specified in the NcML standard.
 
-To try out the NcML file loader, create a new git remote pointing at URL git://github.com:rockdoc/iris.git, then checkout the branch named `ncml-two` from this new remote repository. Here's how to do that:
+To try out the NcML file loader, create a new git remote pointing at URL git://github.com:rockdoc/iris.git, then check out the branch named `ncml-two` from this new remote repository. Here's how to do that:
 
     git remote add rockdoc git://github.com:rockdoc/iris.git
     git fetch rockdoc
