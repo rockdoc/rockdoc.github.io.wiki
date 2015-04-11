@@ -1,3 +1,3 @@
 # rockdoc's github pages
 
-- NcML loader for Iris (experimental)
+- Experimental [[NcML file loader|ncml_loader]] for Iris
