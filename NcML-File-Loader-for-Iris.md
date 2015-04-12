@@ -1,3 +1,5 @@
+## Introduction
+
 This page describes an experimental NcML file format handler for the python-based <a href="http://scitools.org.uk/iris/docs/latest/index.html">Iris</a> scientific data analysis package.
 
 The NetCDF Markup Language (<a href="http://www.unidata.ucar.edu/software/thredds/current/netcdf-java/ncml/">NcML</a>) defines a mechanism for combining data distributed across multiple
@@ -5,11 +7,81 @@ input files (or URL sources). Iris already supports a number of NcML-like  featu
 
 In my <a href="https://github.com/rockdoc/iris">Github space</a> you can find an experimental NcML file loader for Iris which supports many of the additional capabilities specified in the NcML standard.
 
-To try out the NcML file loader, create a new git remote pointing at URL git://github.com:rockdoc/iris.git, then check out the branch named `ncml-two` from this new remote repository. Here's how to do that:
+To try out the NcML file loader, create a new git remote pointing at URL git://github.com/rockdoc/iris.git, then check out the branch named `ncml-two` from this new remote repository. Here's how to do that, assuming you already have a local clone of the Iris repository:
 
     git remote add rockdoc git://github.com:rockdoc/iris.git
     git fetch rockdoc
     git branch -r
     git checkout rockdoc/ncml-two
 
-The NcML loader should be able to deal with simple aggregation tasks along the lines of those described in the <a href="http://www.unidata.ucar.edu/software/thredds/current/netcdf-java/ncml/Tutorial.html">NcML tutorial</a>. Your mileage may vary, however.
+## Registering the NcML file loader
+
+The NcML file loader is not enabled by default. To activate it for use, issue the following Python statements:
+
+    >>> from iris.experimental.fileformats import register_format_handler
+    >>> register_format_ handler('ncml')
+    Registered handler for file format: ncml
+
+## Examples
+
+The NcML loader should be able to deal with many of the data aggregation and metadata maipulation tasks described in the <a href="http://www.unidata.ucar.edu/software/thredds/current/netcdf-java/ncml/Tutorial.html">NcML tutorial</a>. Below are a handful of examples of some handy things you can do using the NcML loader.
+
+### Define one or more data cubes directly within an NcML file
+
+In this example, all the data is defined within a single NcML file. There are no references to external data files. This might be useful when you want to quickly and easily create some Iris cubes for testing purposes, or for exploring the Iris environment interactively.
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<netcdf xmlns="http://www.unidata.ucar.edu/namespaces/netcdf/ncml-2.2">
+
+   <!-- define dimensions -->
+   <dimension name="lat" length="3"/>
+   <dimension name="lon" length="6"/>
+   <dimension name="time" length="2"/>
+
+   <!-- define coordinate variables for each of the above dimensions -->
+   <variable name="lat" type="float" shape="lat">
+      <attribute name="standard_name" type="string" value="latitude"/>
+      <attribute name="units" type="string" value="degrees_north"/>
+      <values start="0.0" increment="10.0" npts="3"/>
+   </variable>
+
+   <variable name="lon" type="float" shape="lon">
+      <attribute name="standard_name" type="string" value="longitude"/>
+      <attribute name="units" type="string" value="degrees_east"/>
+      <values start="0.0" increment="10.0" npts="6"/>
+   </variable>
+
+   <variable name="time" type="int" shape="time">
+      <attribute name="standard_name" type="string" value="time"/>
+      <attribute name="units" type="string" value="days since 2000-01-01 0:0:0"/>
+      <attribute name="calendar" type="string" value="360_day"/>
+      <values>15 45</values>
+   </variable>
+
+   <!-- define a temperature variable dimensioned (time, lat, lon) -->
+   <variable name="tas" type="float" shape="time lat lon">
+      <attribute name="standard_name" type="string" value="air_temperature"/>
+      <attribute name="long_name" type="string" value="10m Air Temperature"/>
+      <attribute name="units" type="string" value="K"/>
+      <values start="1.0" increment="1.0" npts="36"/>
+   </variable>
+
+   <!-- define a precipitation variable dimensioned (lat, lon) -->
+   <variable name="precip" type="float" shape="lat lon">
+      <attribute name="standard_name" type="string" value="rainfall_amount"/>
+      <attribute name="long_name" type="string" value="Precipitation"/>
+      <attribute name="units" type="string" value="kg m-2"/>
+      <values start="0.0" increment="0.1" npts="18"/>
+   </variable>
+
+   <attribute name="title" type="string" value="Self-contained NcML file">
+</netcdf>
+```
+
+If this NcML snippet was saved in a file called `pure_data.ncml` then the following Iris statement would return a cubelist containing 2 cubes:
+
+    >>> cubes = iris.load('pure_data.ncml')
+    >>> print cubes
+    [0] air_temperature / (K)               (time: 2; latitude: 3; longitude: 6)
+    [1] rainfall_amount / (kg m-2)          (latitude: 3; longitude: 6)
