@@ -64,8 +64,7 @@ In this example, all the data is defined within a single NcML file. There are no
    <!-- define a temperature variable dimensioned (time, lat, lon) -->
    <variable name="tas" type="float" shape="time lat lon">
       <attribute name="standard_name" type="string" value="air_temperature"/>
-      <attribute name="long_name" type="string" value="10m Air Temperature"/>
-      <attribute name="units" type="string" value="K"/>
+      <attribute name="units" type="string" value="celsius"/>
       <values start="1.0" increment="1.0" npts="36"/>
    </variable>
 
@@ -92,4 +91,22 @@ If this NcML snippet was saved in a file called `pure_data.ncml` then the follow
 
 **Add, modify and remove metadata**
 
-In prep.
+One of the nice features of NcML is the ability to easily add new metadata attributes to data variables, or else modify or remove existing attributes. In this example, let's assume we have a netCDF file which contains a temperature variable called 'tas', similar to the one defined above. We want to add a `long_name` attribute, fix the `units` attribute so as to be CF-compliant, and remove a redundant attribute called `platform`. While we're at it we'll add a global `source` attribute which will get attached to all cubes.
+
+Here's how we might define these attributes.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<netcdf xmlns="http://www.unidata.ucar.edu/namespaces/netcdf/ncml-2.2">
+   ...
+   <!-- modify metadata attributes for variable(s) named 'tas' -->
+   <variable name="tas" type="float" shape="time lat lon">
+      <attribute name="long_name" type="string" value="10m Air Temperature"/>
+      <attribute name="units" type="string" value="degC"/>
+      <remove name="platform" type="attribute"/>
+   </variable>
+
+   <attribute name="source" type="string" value="Data produced by GTi earth system model.">
+   ...
+</netcdf>
+```
