@@ -1,6 +1,6 @@
 ## Introduction
 
-This page describes an experimental NcML file format handler for the python-based <a href="http://scitools.org.uk/iris/docs/latest/index.html">Iris</a> scientific data analysis package.
+This page describes an _experimental_ NcML file format handler for the python-based <a href="http://scitools.org.uk/iris/docs/latest/index.html">Iris</a> scientific data analysis package.
 
 The NetCDF Markup Language (<a href="http://www.unidata.ucar.edu/software/thredds/current/netcdf-java/ncml/">NcML</a>) defines a mechanism for combining data distributed across multiple
 input files (or URL sources). Iris already supports a number of NcML-like  features; for example, the way in which Iris can aggregate data from several input files into a single cubelist is comparable to NcML's `union` feature.
@@ -9,10 +9,10 @@ In my <a href="https://github.com/rockdoc/iris">Github space</a> you can find an
 
 To try out the NcML file loader, create a new git remote pointing at URL git://github.com/rockdoc/iris.git, then check out the branch named `ncml-two` from this new remote repository. Here's how to do that, assuming you already have a local clone of the Iris repository:
 
-    git remote add rockdoc git://github.com:rockdoc/iris.git
-    git fetch rockdoc
-    git branch -r
-    git checkout rockdoc/ncml-two
+    $ git remote add rockdoc git://github.com:rockdoc/iris.git
+    $ git fetch rockdoc
+    $ git branch -r
+    $ git checkout rockdoc/ncml-two
 
 ## Registering the NcML file loader
 
@@ -26,7 +26,7 @@ Registered handler for file format: ncml
 
 ## Examples
 
-The NcML loader should be able to deal with many of the data aggregation and metadata maipulation tasks described in the <a href="http://www.unidata.ucar.edu/software/thredds/current/netcdf-java/ncml/Tutorial.html">NcML tutorial</a>. Below are a handful of examples of some handy things you can do using the NcML loader.
+The NcML loader should be able to deal with many of the data aggregation and metadata manipulation tasks described in the <a href="http://www.unidata.ucar.edu/software/thredds/current/netcdf-java/ncml/Tutorial.html">NcML tutorial</a>. Below is a selection of examples of some handy things you can do using the NcML loader.
 
 **Define one or more data cubes directly within an NcML file**
 
@@ -88,6 +88,18 @@ If this NcML snippet was saved in a file called `pure_data.ncml` then the follow
 [0] air_temperature / (K)               (time: 2; latitude: 3; longitude: 6)
 [1] rainfall_amount / (kg m-2)          (latitude: 3; longitude: 6)
 ```
+
+**Simple union of data variables from multiple input sources**
+
+In prep.
+
+**Aggregation of data variables along an existing coordinate**
+
+In prep.
+
+**Aggregation of data variables along a newly-defined coordinate**
+
+In prep.
 
 **Add, modify and remove metadata**
 
