@@ -19,14 +19,14 @@ To try out the NcML file loader, create a new git remote pointing at URL git://g
 The NcML file loader is not enabled by default. To activate it for use, issue the following Python statements:
 
     >>> from iris.experimental.fileformats import register_format_handler
-    >>> register_format_ handler('ncml')
+    >>> register_format_handler('ncml')
     Registered handler for file format: ncml
 
 ## Examples
 
 The NcML loader should be able to deal with many of the data aggregation and metadata maipulation tasks described in the <a href="http://www.unidata.ucar.edu/software/thredds/current/netcdf-java/ncml/Tutorial.html">NcML tutorial</a>. Below are a handful of examples of some handy things you can do using the NcML loader.
 
-### Define one or more data cubes directly within an NcML file
+**Define one or more data cubes directly within an NcML file**
 
 In this example, all the data is defined within a single NcML file. There are no references to external data files. This might be useful when you want to quickly and easily create some Iris cubes for testing purposes, or for exploring the Iris environment interactively.
 
@@ -85,3 +85,7 @@ If this NcML snippet was saved in a file called `pure_data.ncml` then the follow
     >>> print cubes
     [0] air_temperature / (K)               (time: 2; latitude: 3; longitude: 6)
     [1] rainfall_amount / (kg m-2)          (latitude: 3; longitude: 6)
+
+**Add, modify and remove metadata**
+
+In prep.
