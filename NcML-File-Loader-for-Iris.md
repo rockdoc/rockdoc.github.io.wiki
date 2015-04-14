@@ -109,11 +109,11 @@ NcML's `union` feature is pretty straightforward to use. In the simplest case we
 
 Loading this example NcML file will result in a cubelist comprising all of the distinct data variables contained within the specified input files. It's easy enough of course to do this kind of data union operation directly in Iris by passing multiple file paths to the `iris.load` function.
 
-One potential benefit provided by the NcML approach, however, lies in the ability to persist desired metadata changes, e.g. renaming variables, adding or modifying attributes, and so on, within the 'virtual dataset'. In this way it becomes a handy 'write-once, use-many' dataset.
+One potential benefit provided by the NcML approach, however, lies in the ability to persist desired metadata changes, e.g. renaming variables, adding or modifying attributes, and so on, within the 'virtual dataset'. In this way it becomes a convenient 'write-once, use-many' aggregate dataset.
 
 **Simple union of datasets scanned from a directory (or directory hierarchy)**
 
-This example is similar to the previous one, but instead of specifying individual data files here we define a directory to scan for files having a `.nc` extension. The attributes `subdirs` and `olderThan` - both optional - are used here to a) force recursion of the directory hierarchy, and b) select only those files older than 10 minutes before the current system time. 
+This example is similar to the previous one, but instead of specifying individual data files here we define a directory to scan for files having a `.nc` extension. The attributes `subdirs` and `olderThan` - both optional - are used here to a) force recursion of the directory hierarchy, and b) select only those files older than 10 minutes before the current system time. Other options are available - refer to the [NcML documentation](http://www.unidata.ucar.edu/software/thredds/current/netcdf-java/ncml/).
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -126,7 +126,7 @@ This example is similar to the previous one, but instead of specifying individua
 </netcdf>
 ```
 
-As before, this functionality is now also provided by the normal `iris.load` functions. Nonetheless, being able to capture the definition of an aggregate dataset in a fairly clean, concise way has its merits.
+As before, this functionality is now also provided by the normal `iris.load` functions. Nonetheless, being able to capture the definition of an aggregate dataset in a fairly clean, concise way has its merits and applications.
 
 **Aggregation of data variables along an existing coordinate**
 
@@ -140,7 +140,7 @@ In prep.
 
 One of the nice features of NcML is the ability to easily add new metadata attributes to data variables, or else modify or remove existing attributes. In this example, let's assume we have a netCDF file called `tempdata.nc` which contains a temperature variable called `tas`. We want to add a `long_name` attribute, fix the `units` attribute so as to be CF-compliant, and remove a redundant attribute called `platform`. While we're at it we'll add a global `source` attribute which will get attached to all cubes.
 
-Here's how we might define these attributes updates within an NcML file.
+Here's how we might define such attribute updates within an NcML file.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
