@@ -12,7 +12,9 @@ To try out the NcML file loader, create a new git remote pointing at URL git://g
     $ git branch -r
     $ git checkout rockdoc/ncml-two
 
-Caveat: Although the NcML loader supports many of the core data aggregation capabilities specified in the NcML standard, it's definitely got some rough edges. Happily, the loader only creates an in-memory representation of the data (i.e. Iris cubes). Hence it shouldn't be possible to inadvertently modify your existing data files.
+Caveat: Although the NcML loader supports many of the core data aggregation capabilities specified in the NcML standard, it's definitely got some gaps and rough edges. It's hoped that these can be addressed in due course.
+
+On the plus side, the NcML loader only creates an in-memory representation of the data (i.e. as collections of Iris cubes) so it shouldn't be possible to inadvertently modify your existing data files.
 
 ## Registering the NcML file loader
 
@@ -85,8 +87,8 @@ If this NcML snippet was saved in a file called `pure_data.ncml` then the follow
 ```python
 >>> cubes = iris.load('pure_data.ncml')
 >>> print cubes
-[0] air_temperature / (K)               (time: 2; latitude: 3; longitude: 6)
-[1] rainfall_amount / (kg m-2)          (latitude: 3; longitude: 6)
+0: air_temperature / (K)               (time: 2; latitude: 3; longitude: 6)
+1: rainfall_amount / (kg m-2)         (latitude: 3; longitude: 6)
 ```
 
 **Simple union of data variables from multiple input sources**
@@ -103,9 +105,9 @@ In prep.
 
 **Add, modify and remove metadata**
 
-One of the nice features of NcML is the ability to easily add new metadata attributes to data variables, or else modify or remove existing attributes. In this example, let's assume we have a netCDF file which contains a temperature variable called 'tas', similar to the one defined above. We want to add a `long_name` attribute, fix the `units` attribute so as to be CF-compliant, and remove a redundant attribute called `platform`. While we're at it we'll add a global `source` attribute which will get attached to all cubes.
+One of the nice features of NcML is the ability to easily add new metadata attributes to data variables, or else modify or remove existing attributes. In this example, let's assume we have a netCDF file called `tempdata.nc` which contains a temperature variable called `tas`. We want to add a `long_name` attribute, fix the `units` attribute so as to be CF-compliant, and remove a redundant attribute called `platform`. While we're at it we'll add a global `source` attribute which will get attached to all cubes.
 
-Here's how we might encode these attributes updates within an NcML file.
+Here's how we might define these attributes updates within an NcML file.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -113,7 +115,7 @@ Here's how we might encode these attributes updates within an NcML file.
    location="tempdata.nc">
    ...
    <!-- modify metadata attributes for variable(s) named 'tas' -->
-   <variable name="tas" type="float" shape="time lat lon">
+   <variable name="tas" type="float">
       <attribute name="long_name" type="string" value="10m Air Temperature"/>
       <attribute name="units" type="string" value="degC"/>
       <remove name="platform" type="attribute"/>
