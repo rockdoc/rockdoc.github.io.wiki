@@ -93,7 +93,40 @@ If this NcML snippet was saved in a file called `pure_data.ncml` then the follow
 
 **Simple union of data variables from multiple input sources**
 
-In prep.
+NcML's `union` feature is pretty straightforward to use. In the simplest case we just wrap a series of data source declarations - netCDF files in this case - inside an `<aggregation>` element.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<netcdf xmlns="http://www.unidata.ucar.edu/namespaces/netcdf/ncml-2.2">
+   <aggregation type="union">
+      <netcdf location="/path/to/your/data/precip.nc"/>
+      <netcdf location="/path/to/your/data/windspeed.nc"/>
+   </aggregation>
+
+   <attribute name="title" type="string" value="Simple union aggregation test"/>
+</netcdf>
+```
+
+Loading this example NcML file will result in a cubelist comprising all of the distinct data variables contained within the specified input files. It's easy enough of course to do this kind of data union operation directly in Iris by passing multiple file paths to the `iris.load` function.
+
+One potential benefit provided by the NcML approach, however, lies in the ability to persist desired metadata changes, e.g. renaming variables, adding or modifying attributes, and so on, within the 'virtual dataset'. In this way it becomes a handy 'write-once, use-many' dataset.
+
+**Simple union of datasets scanned from a directory (or directory hierarchy)**
+
+This example is similar to the previous one, but instead of specifying individual data files here we define a directory to scan for files having a `.nc` extension. The attributes `subdirs` and `olderThan` - both optional - are used here to a) force recursion of the directory hierarchy, and b) select only those files older than 10 minutes before the current system time. 
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<netcdf xmlns="http://www.unidata.ucar.edu/namespaces/netcdf/ncml-2.2">
+   <aggregation type="union">
+      <scan location="/path/to/your/data" suffix=".nc" subdirs="true" olderThan="10 min"/>
+   </aggregation>
+
+   <attribute name="title" type="string" value="Union-with-scan aggregation test"/>
+</netcdf>
+```
+
+As before, this functionality is now also provided by the normal `iris.load` functions. Nonetheless, being able to capture the definition of an aggregate dataset in a fairly clean, concise way has its merits.
 
 **Aggregation of data variables along an existing coordinate**
 
