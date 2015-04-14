@@ -87,7 +87,7 @@ If this NcML snippet was saved in a file called `pure_data.ncml` then the follow
 ```python
 >>> cubes = iris.load('pure_data.ncml')
 >>> print cubes
-0: air_temperature / (K)               (time: 2; latitude: 3; longitude: 6)
+0: air_temperature / (K)                (time: 2; latitude: 3; longitude: 6)
 1: rainfall_amount / (kg m-2)         (latitude: 3; longitude: 6)
 ```
 
