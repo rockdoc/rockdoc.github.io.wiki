@@ -5,14 +5,14 @@ This page describes an _experimental_ NcML file format handler for the python-ba
 The NetCDF Markup Language (<a href="http://www.unidata.ucar.edu/software/thredds/current/netcdf-java/ncml/">NcML</a>) defines a mechanism for combining data distributed across multiple
 input files (or URL sources). Iris already supports a number of NcML-like  features; for example, the way in which Iris can aggregate data from several input files into a single cubelist is comparable to NcML's `union` feature.
 
-In my <a href="https://github.com/rockdoc/iris">Github space</a> you can find an experimental NcML file loader for Iris which supports many of the additional capabilities specified in the NcML standard.
-
 To try out the NcML file loader, create a new git remote pointing at URL git://github.com/rockdoc/iris.git, then check out the branch named `ncml-two` from this new remote repository. Here's how to do that, assuming you already have a local clone of the Iris repository:
 
     $ git remote add rockdoc git://github.com:rockdoc/iris.git
     $ git fetch rockdoc
     $ git branch -r
     $ git checkout rockdoc/ncml-two
+
+Caveat: Although the NcML loader supports many of the core data aggregation capabilities specified in the NcML standard, it's definitely got some rough edges. Happily, the loader only creates an in-memory representation of the data (i.e. Iris cubes). Hence it shouldn't be possible to inadvertently modify your existing data files.
 
 ## Registering the NcML file loader
 
@@ -105,11 +105,12 @@ In prep.
 
 One of the nice features of NcML is the ability to easily add new metadata attributes to data variables, or else modify or remove existing attributes. In this example, let's assume we have a netCDF file which contains a temperature variable called 'tas', similar to the one defined above. We want to add a `long_name` attribute, fix the `units` attribute so as to be CF-compliant, and remove a redundant attribute called `platform`. While we're at it we'll add a global `source` attribute which will get attached to all cubes.
 
-Here's how we might define these attributes.
+Here's how we might encode these attributes updates within an NcML file.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
-<netcdf xmlns="http://www.unidata.ucar.edu/namespaces/netcdf/ncml-2.2">
+<netcdf xmlns="http://www.unidata.ucar.edu/namespaces/netcdf/ncml-2.2"
+   location="tempdata.nc">
    ...
    <!-- modify metadata attributes for variable(s) named 'tas' -->
    <variable name="tas" type="float" shape="time lat lon">
