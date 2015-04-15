@@ -132,6 +132,29 @@ As before, this functionality is now also provided by the normal `iris.load` fun
 
 In prep.
 
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<netcdf xmlns="http://www.unidata.ucar.edu/namespaces/netcdf/ncml-2.2">
+   <!-- define time dimension -->
+   <dimension name="time" length="3"/>
+
+   <!-- redefine coordinate variable for the time dimension -->
+   <variable name="time" type="float" shape="time">
+      <attribute name="standard_name" type="string" value="time"/>
+      <attribute name="units" type="string" value="days since 2000-01-01 0:0:0"/>
+      <attribute name="calendar" type="string" value="360_day"/>
+      <values start="15" increment="30" npts="3"/>
+   </variable>
+
+   <!-- aggregate existing files over the time dimension -->
+   <aggregation type="joinExisting" dimName="time">
+      <netcdf location="/path/to/your/data/file1.nc"/>
+      <netcdf location="/path/to/your/data/file2.nc"/>
+      <netcdf location="/path/to/your/data/file3.nc"/>
+   </aggregation>
+</netcdf>
+```
+
 **Aggregation of data variables along a newly-defined coordinate**
 
 In prep.
