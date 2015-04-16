@@ -1,3 +1,7 @@
+## Contents
+[Introduction](#Introduction)
+[Examples](#Examples)
+
 ## Introduction
 
 This page describes an _experimental_ NcML file format handler for the python-based <a href="http://scitools.org.uk/iris/docs/latest/index.html">Iris</a> scientific data analysis package.
@@ -32,7 +36,7 @@ The NcML loader should be able to deal with many of the data aggregation and met
 
 **Define one or more data cubes directly within an NcML file**
 
-In this example, all the data is defined within a single NcML file. There are no references to external data files. This might be useful when you want to quickly and easily create some Iris cubes for testing purposes, or for exploring the Iris environment interactively.
+In this example, all the data is defined within a single NcML file. There are no references to external data files. This provides a fairly easy means of serializing 'toy' Iris cubes for, say, testing purposes, or for exploring the Iris environment interactively.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -130,11 +134,27 @@ As before, this functionality is now also provided by the normal `iris.load` fun
 
 **Aggregation of data variables along an existing coordinate**
 
-In prep.
+It's not uncommon to have large datasets partitioned across multiple data files, the data being split along one of the dataset's common dimensions. Often this is the time dimension since many problem spaces involve long time-series of data.
+
+NcML's `joinExisting` feature may be used to aggregate such datasets, as illustrated in the fragment of XML below. It's assumed that the specified files contain a contiguous sequence of data across the specified dimension (time, in this example). The NcML loader makes use of Iris's concatentation functions to aggregate the data into a minimum number of cubes; usually just a single cube if the files each contain the same data variable.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <netcdf xmlns="http://www.unidata.ucar.edu/namespaces/netcdf/ncml-2.2">
+   <!-- aggregate existing files over the time dimension -->
+   <aggregation type="joinExisting" dimName="time">
+      <netcdf location="/path/to/your/data/file1.nc"/>
+      <netcdf location="/path/to/your/data/file2.nc"/>
+      <netcdf location="/path/to/your/data/file3.nc"/>
+   </aggregation>
+</netcdf>
+```
+
+Note: If the data files contain inconsistent metadata (e.g. mis-matched history or timestamp attributes) then this can disrupt the concatenation operation.
+
+In addition to the basic example above, it's also possible to redefine the coordinates assigned to the aggregation dimension. In the NcML fragment below, the time coordinates are redefined so as to reference the same time origin (i.e. midnight on Jan 1, 2000).
+
+```xml
    <!-- define time dimension -->
    <dimension name="time" length="3"/>
 
@@ -146,13 +166,9 @@ In prep.
       <values start="15" increment="30" npts="3"/>
    </variable>
 
-   <!-- aggregate existing files over the time dimension -->
    <aggregation type="joinExisting" dimName="time">
-      <netcdf location="/path/to/your/data/file1.nc"/>
-      <netcdf location="/path/to/your/data/file2.nc"/>
-      <netcdf location="/path/to/your/data/file3.nc"/>
+      ...
    </aggregation>
-</netcdf>
 ```
 
 **Aggregation of data variables along a newly-defined coordinate**
