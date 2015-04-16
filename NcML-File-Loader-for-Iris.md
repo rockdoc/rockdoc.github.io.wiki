@@ -9,7 +9,7 @@
 This page describes an _experimental_ NcML file format handler for the python-based <a href="http://scitools.org.uk/iris/docs/latest/index.html">Iris</a> scientific data analysis package.
 
 The NetCDF Markup Language (<a href="http://www.unidata.ucar.edu/software/thredds/current/netcdf-java/ncml/">NcML</a>) defines a mechanism for combining data distributed across multiple
-input files (or URL sources). Iris already supports a number of NcML-like  features; for example, the way in which Iris can aggregate data from several input files into a single cubelist is comparable to NcML's `union` feature.
+input files (or URL sources). Iris currently supports a number of NcML-like  features; for example, the way in which Iris can aggregate data from several input files into a single cubelist is comparable to NcML's `union` feature.
 
 To try out the NcML file loader, create a new git remote pointing at URL git://github.com/rockdoc/iris.git, then check out the branch named `ncml-two` from this new remote repository. Here's how to do that, assuming you already have a local clone of the Iris repository:
 
@@ -18,9 +18,9 @@ To try out the NcML file loader, create a new git remote pointing at URL git://g
     $ git branch -r
     $ git checkout rockdoc/ncml-two
 
-Caveat: Although the NcML loader supports many of the core data aggregation capabilities specified in the NcML standard, it's definitely got some gaps and rough edges. It's hoped that these can be addressed in due course.
+Caveat: Although the NcML loader supports many of the core data aggregation capabilities specified in the NcML standard, it's definitely got some gaps and rough edges. Hopefully these can be addressed in future releases.
 
-On the plus side, the NcML loader only creates an in-memory representation of the data (i.e. as collections of Iris cubes) so it shouldn't be possible to inadvertently modify your existing data files.
+On the plus side, the NcML loader only creates an in-memory representation of the data (i.e. as collections of Iris cubes) so it shouldn't be possible to inadvertently modify your existing data files!
 
 ## Register the NcML file loader
 
@@ -34,7 +34,9 @@ Registered handler for file format: ncml
 
 ## Examples
 
-The NcML loader should be able to deal with many of the data aggregation and metadata manipulation tasks described in the <a href="http://www.unidata.ucar.edu/software/thredds/current/netcdf-java/ncml/Tutorial.html">NcML tutorial</a>. Below is a selection of examples of some handy things you can do using the NcML loader.
+The NcML loader should be able to deal with many of the data aggregation and metadata manipulation tasks described in the <a href="http://www.unidata.ucar.edu/software/thredds/current/netcdf-java/ncml/Tutorial.html">NcML tutorial</a>. Below you'll find a selection of examples of some handy things you can do using the NcML loader.
+
+You might also want to check out the [NcML cookbook](https://www.unidata.ucar.edu/software/thredds/current/netcdf-java/ncml/Cookbook.html).
 
 **Define one or more data cubes directly within an NcML file**
 
@@ -115,30 +117,30 @@ NcML's `union` feature is pretty straightforward to use. In the simplest case we
 
 Loading this example NcML file will result in a cubelist comprising all of the distinct data variables contained within the specified input files. It's easy enough of course to do this kind of data union operation directly in Iris by passing multiple file paths to the `iris.load()` function.
 
-One potential benefit provided by the NcML approach, however, lies in the ability to persist desired metadata changes, e.g. renaming variables, adding or modifying attributes, and so on, within the 'virtual dataset'. In this way it becomes a convenient 'write-once, use-many' aggregate dataset.
+One potential benefit provided by the NcML approach, however, lies in the ability to persist desired metadata changes, e.g. renaming variables, adding or modifying attributes, and so on, within the NcML 'virtual dataset'. In this way it becomes a convenient 'write-once, use-many' aggregate dataset.
 
 **Simple union of datasets scanned from a directory (or directory hierarchy)**
 
-This example is similar to the previous one, but instead of specifying individual data files here we define a directory to scan for files having a `.nc` extension. The attributes `subdirs` and `olderThan` - both of which are optional - are used here to a) force recursion of the directory hierarchy, and b) select only those files older than 10 minutes before the current system time. Other options are available - refer to the [NcML documentation](http://www.unidata.ucar.edu/software/thredds/current/netcdf-java/ncml/).
+This example is similar to the previous one, but instead of specifying individual data files here we define a directory to scan for filenames ending with a `.nc` extension. The attributes `subdirs` and `olderThan` - both of which are optional - are used here to a) force recursion of the directory hierarchy, and b) select only those files older than 10 minutes before the current system time. Other options are available - refer to the [NcML documentation](http://www.unidata.ucar.edu/software/thredds/current/netcdf-java/ncml/).
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
 <netcdf xmlns="http://www.unidata.ucar.edu/namespaces/netcdf/ncml-2.2">
    <aggregation type="union">
-      <scan location="/path/to/your/data" suffix=".nc" subdirs="true" olderThan="10 min"/>
+      <scan location="/path/to/your/data/dir" suffix=".nc" subdirs="true" olderThan="10 min"/>
    </aggregation>
 
    <attribute name="title" type="string" value="Union-with-scan aggregation test"/>
 </netcdf>
 ```
 
-As before, this functionality is now also provided by the normal `iris.load()` functions. Nonetheless, being able to capture the definition of an aggregate dataset in a fairly clean, concise way has its merits and applications.
+As before, this functionality is now also provided by Iris's assorted data loading functions. Nonetheless, being able to capture the definition of an aggregate dataset in a fairly clean, concise way has its merits and applications.
 
 **Aggregation of data variables along an existing coordinate**
 
-It's not uncommon to have large datasets partitioned across multiple data files, the data being split along one of the dataset's common dimensions. Often this is the time dimension since many problem spaces involve long time-series of data.
+It's not uncommon to have large datasets partitioned across multiple data files, the data being split along one of the dataset's common dimensions. Often this is the time dimension since many problem domains involve long time-series of data.
 
-NcML's `joinExisting` feature may be used to aggregate such datasets, as illustrated in the fragment of XML shown below. It's assumed that the specified files contain a contiguous sequence of data across the specified dimension (time, in this example). The NcML loader makes use of Iris's concatentation functions to aggregate the data into a minimum number of cubes; usually just a single cube if the files each contain the same data variable.
+NcML's `joinExisting` feature may be used to aggregate such datasets, as illustrated in the fragment of XML shown below. It's assumed that the specified files contain a contiguous sequence of data across the aggregation dimension (time, in this example). The NcML loader makes use of Iris's concatentation functions to aggregate the data into a minimum number of cubes; usually just a single cube if the files each contain the same data variable.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -157,10 +159,10 @@ Note: If the data files contain inconsistent metadata (e.g. mis-matched history 
 In addition to the basic example above, it's also possible to redefine the coordinates assigned to the aggregation dimension. In the NcML fragment below, the time coordinates are redefined so as to reference the same time origin (i.e. midnight on Jan 1, 2000). This mechanism can also be used fo fix things like incorrect calendar settings.
 
 ```xml
-   <!-- declare time dimension -->
+   <!-- declare the time dimension -->
    <dimension name="time" length="3"/>
 
-   <!-- redefine coordinate variable for the time dimension -->
+   <!-- redefine the coordinate variable for the time dimension -->
    <variable name="time" type="float" shape="time">
       <attribute name="standard_name" type="string" value="time"/>
       <attribute name="units" type="string" value="days since 2000-01-01 0:0:0"/>
@@ -176,23 +178,25 @@ In addition to the basic example above, it's also possible to redefine the coord
 In this last example, the new coordinates values could alternatively be specified within the body of the `<values>` element, e.g.
 
 ```xml
+   ...
    <variable name="time" type="float" shape="time">
       ...
       <values>15 45 75</values>
    </variable>
+   ...
 ```
 
-In either case, the number of coordinate values defined in the NcML file must match the total length of the aggregated dataset as serialized across the specified set of data files.
+In either case, the number of coordinate values defined in the NcML file must match the total length of the aggregated dataset as serialized across the specified set of input data files.
 
 Note: the Iris package includes functionality for extracting time information from the names of input files. Refer to the Iris [documentation](http://scitools.org.uk/iris/docs/latest/userguide/loading_iris_cubes.html#constraining-on-time) for examples of how to do this.
 
 **Aggregation of data variables along a newly-defined coordinate**
 
-On occasions, it's desirable to aggregate a multi-file dataset across a common dimension, but the coordinates for that dimension are either not explicitly encoded within the input files, or the coordinate information is present but not easily extracted using available tools.
+On occasions, it's desirable to aggregate a multi-file dataset across a common dimension, but the coordinates for that dimension either are not explicitly encoded within the input files, or the coordinate information is present but not easily extracted using available tools.
 
-In these situations, NcML's `joinNew` aggregation feature can be used to specify the coordinates (and supporting metadata) for the aggregation dimension. The syntax of the `joinNew` element is very similar to that of `joinExisting`.
+In these situations, NcML's `joinNew` aggregation feature can be used to specify the coordinates (and supporting metadata) for the aggregation dimension. The syntax of the `joinNew` element is very similar to that of the `joinExisting` element seen earlier.
 
-In the example below we aggregate chunks of data variable `tas` along the time dimension.
+In the example below we aggregate chunks of a data variable called `rainfall` along the time dimension.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -209,7 +213,7 @@ In the example below we aggregate chunks of data variable `tas` along the time d
    </variable>
 
    <aggregation type="joinNew" dimName="time">
-      <variableAgg name="tas"/>
+      <variableAgg name="rainfall"/>
       <netcdf location="file1.nc"/>
       <netcdf location="file2.nc"/>
       <netcdf location="file3.nc"/>
@@ -225,15 +229,14 @@ The NcML loader users Iris's `merge_cube()` function to merge the full data for 
 
 One of the nice features of NcML is the ability to easily add new metadata attributes to data variables, or else modify or remove existing attributes. In this example, let's assume we have a netCDF file called `tempdata.nc` which contains a temperature variable called `tas`. We want to add a `long_name` attribute, fix the `units` attribute so as to be CF-compliant, and remove a redundant attribute called `platform`. While we're at it we'll add a global `source` attribute which will get attached to all cubes.
 
-Here's how we might define such attribute updates within an NcML file.
+Here's how we might define such attribute updates for a temperature variable within an NcML file.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
-<netcdf xmlns="http://www.unidata.ucar.edu/namespaces/netcdf/ncml-2.2"
-   location="tempdata.nc">
+<netcdf xmlns="http://www.unidata.ucar.edu/namespaces/netcdf/ncml-2.2" location="tempdata.nc">
    ...
-   <!-- modify metadata attributes for variable(s) named 'tas' -->
-   <variable name="tas" type="float">
+   <!-- modify metadata attributes for variable(s) named 'temperature' -->
+   <variable name="temperature" type="float">
       <attribute name="long_name" type="string" value="10m Air Temperature"/>
       <attribute name="units" type="string" value="degC"/>
       <remove name="platform" type="attribute"/>
@@ -241,5 +244,29 @@ Here's how we might define such attribute updates within an NcML file.
 
    <attribute name="source" type="string" value="Data produced by GTi earth system model.">
    ...
+</netcdf>
+```
+
+**Renaming a data variable**
+
+Renaming a data variable is straightforward. In this example, the variable `precip` is renamed to `rainfall`.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<netcdf xmlns="http://www.unidata.ucar.edu/namespaces/netcdf/ncml-2.2" location="precip.nc">
+   <variable name="rainfall" orgName="precip"/>
+</netcdf>
+```
+
+In Iris terms this results in a cube's `var_name` attribute being set to `rainfall`. If you need to set, or update, the CF standard name or long name properties, use `<attribute>` elements to do that, e.g.
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<netcdf xmlns="http://www.unidata.ucar.edu/namespaces/netcdf/ncml-2.2" location="precip.nc">
+   <variable name="rainfall" orgName="precip">
+      <attribute name="standard_name" type="string" value="rainfall_amount"/>
+      <attribute name="long_name" type="string" value="Rainfall amount in imperial buckets/day"/>
+      ...
+   </variable>
 </netcdf>
 ```
