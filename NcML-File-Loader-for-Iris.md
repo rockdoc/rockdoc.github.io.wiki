@@ -1,6 +1,8 @@
 ## Contents
-[Introduction](#Introduction)
-[Examples](#Examples)
+
+- [Introduction](#introduction)
+- [Register the NcML Loader](#register-the-ncml-file-loader)
+- [Examples](#examples)
 
 ## Introduction
 
@@ -20,7 +22,7 @@ Caveat: Although the NcML loader supports many of the core data aggregation capa
 
 On the plus side, the NcML loader only creates an in-memory representation of the data (i.e. as collections of Iris cubes) so it shouldn't be possible to inadvertently modify your existing data files.
 
-## Registering the NcML file loader
+## Register the NcML file loader
 
 The NcML file loader is not enabled by default. To activate it for use, issue the following Python statements:
 
@@ -150,9 +152,9 @@ NcML's `joinExisting` feature may be used to aggregate such datasets, as illustr
 </netcdf>
 ```
 
-Note: If the data files contain inconsistent metadata (e.g. mis-matched history or timestamp attributes) then this can disrupt the concatenation operation.
+Note: If the data files contain inconsistent metadata (e.g. mis-matched history or timestamp attributes) then this can impede the concatenation operation.
 
-In addition to the basic example above, it's also possible to redefine the coordinates assigned to the aggregation dimension. In the NcML fragment below, the time coordinates are redefined so as to reference the same time origin (i.e. midnight on Jan 1, 2000).
+In addition to the basic example above, it's also possible to redefine the coordinates assigned to the aggregation dimension. In the NcML fragment below, the time coordinates are redefined so as to reference the same time origin (i.e. midnight on Jan 1, 2000). This mechanism can also be used fo fix things like incorrect calendar settings.
 
 ```xml
    <!-- define time dimension -->
@@ -170,6 +172,17 @@ In addition to the basic example above, it's also possible to redefine the coord
       ...
    </aggregation>
 ```
+
+In this last example, the new coordinates values could alternatively be specified within the body of the `<values>` element, e.g.
+
+```xml
+   <variable name="time" type="float" shape="time">
+      ...
+      <values>15 45 75</values>
+   </variable>
+```
+
+In either case, the number of coordinate values defined in the NcML file must match the length of the aggregated dataset serialized across the specified data files.
 
 **Aggregation of data variables along a newly-defined coordinate**
 
